@@ -31,6 +31,11 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const trim = (n, places) => String(Number(n.toFixed(places)));
 
+// Features in other files plug in here, so each one stays in its own file.
+const hooks = { start: [], emptyDay: [], dayEnd: [], card: [], settle: [], exercise: [], restored: [] };
+const fire = (name, ...args) => hooks[name].flatMap(fn => fn(...args) ?? []);
+let rev = 0;      // goes up whenever the log changes, so worked-out numbers know to refresh
+
 /* ---------- Dates: always the phone's own calendar day, as YYYY-MM-DD ---------- */
 
 const pad = n => String(n).padStart(2, '0');
@@ -88,6 +93,8 @@ const state = {
   lastTouch: Date.now(),
   days: new Map(),      // '2026-12-28' -> { date, updated, entries: [{ id, ex, name, type, sets, note }] }
   custom: [],           // exercises he added himself
+  routines: [],         // [{ id, name, items: [exercise ids] }]
+  seen: null,           // which celebrations he has already had
   unit: 'lb',
   lastBackup: null,
 };
@@ -125,6 +132,7 @@ const groupDay = group => GROUP_DAY[group] || `${group} day`;
 const groupShort = group => (group ? GROUP_SHORT[group] || group : '');
 
 function saveDay(key) {
+  rev++;
   const day = state.days.get(key);
   if (day) {
     day.updated = Date.now();
@@ -298,6 +306,7 @@ function toggleSet(entry, set) {
     set.done = true;
   }
   changed(entry);
+  if (set.done) fire('settle', entry);
 }
 
 function changed(entry) {
@@ -359,11 +368,12 @@ function drawLog() {
   const box = $('#log');
   const entries = entriesOf(state.view);
   if (!entries.length) {
-    box.replaceChildren(el('div', { class: 'empty' },
+    const empty = el('div', { class: 'empty' },
       el('h2', { text: 'No exercises yet' }),
-      el('p', { text: 'Tap Add exercise and pick from the list.' })));
+      el('p', { text: 'Tap Add exercise and pick from the list.' }));
+    box.replaceChildren(...hooks.emptyDay.reduce((nodes, fn) => fn(nodes), [empty]));
   } else {
-    box.replaceChildren(...entries.map(makeCard));
+    box.replaceChildren(...entries.map(makeCard), ...fire('dayEnd'));
   }
   drawHeader();
 }
@@ -389,7 +399,7 @@ function makeCard(entry) {
   card.append(
     el('div', { class: 'card-head' },
       el('div', {},
-        el('h2', { text: ex.name }),
+        el('h2', {}, el('button', { class: 'name', text: ex.name, onclick: () => fire('exercise', entry.ex) })),
         el('p', { class: 'meta', text: [ex.muscle, ex.gear].filter((t, i, all) => t && all.indexOf(t) === i).join(', ') })),
       el('button', { class: 'more', 'aria-label': `Options for ${ex.name}`, onclick: () => entryMenu(entry) }, icon(ICON.more))),
     last, labels, rows, note,
@@ -408,7 +418,7 @@ function makeRow(entry, set) {
       maxlength: spec.max, autocomplete: 'off', enterkeyhint: 'next',
       oninput: () => typed(entry, set, field, input),
       onfocus: () => setTimeout(() => { try { input.setSelectionRange(0, 9); } catch { /* fine */ } }, 0),
-      onblur: () => { input.value = show(getValue(set, field)); },
+      onblur: () => { input.value = show(getValue(set, field)); fire('settle', entry); },
       onkeydown: e => {
         if (e.key !== 'Enter') return;
         e.preventDefault();
@@ -470,6 +480,7 @@ function paintCard(card, entry) {
   less.hidden = entry.sets.length < 2;
   note.hidden = entry.note == null;
   if (document.activeElement !== note) note.value = entry.note || '';
+  fire('card', card, entry);
 }
 
 /* ---------- Dialogs ---------- */
@@ -497,6 +508,7 @@ function entryMenu(entry) {
   const list = entriesOf(state.view);
   const at = list.indexOf(entry);
   menu(exerciseOf(entry).name, [
+    hooks.exercise.length && ['See progress', () => fire('exercise', entry.ex)],
     entry.note == null && ['Add a note', () => {
       entry.note = '';
       const card = document.getElementById('card-' + entry.id);
@@ -535,7 +547,7 @@ function toast(text, action, act) {
 
 /* ---------- Exercise list ---------- */
 
-const picker = { group: 'All', firstAdded: null };
+const picker = { group: 'All', firstAdded: null, target: null };   // target: a routine being edited, or null for the day
 const groupOf = ex => Object.keys(GROUPS).find(g => GROUPS[g].includes(ex.muscle));
 const plain = text => text.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
@@ -580,14 +592,16 @@ function recentExercises() {
   return out;
 }
 
-function openPicker() {
-  picker.group = 'All';
+function openPicker({ group = 'All', target = null } = {}) {
+  picker.group = group;
+  picker.target = target;
   picker.firstAdded = null;
   $('#search').value = '';
   const name = dayName(state.view);
-  $('#picker-sub').textContent = `For ${/day$/.test(name) && !/^(To|Yes)/.test(name) ? name : name.toLowerCase()}, ${shortDate(state.view)}`;
+  $('#picker-sub').textContent = target ? target.label : `For ${/day$/.test(name) && !/^(To|Yes)/.test(name) ? name : name.toLowerCase()}, ${shortDate(state.view)}`;
   openDialog($('#picker'));
   drawList();
+  chips.find(b => b.textContent === group).scrollIntoView({ inline: 'center', block: 'nearest' });
   $('#list').scrollTop = 0;
 }
 
@@ -605,10 +619,13 @@ function drawList() {
 
   if (query) {
     const words = query.split(' ');
-    const found = inGroup.filter(ex => matches(ex, words)).map((ex, i) => [rank(ex, query), i, ex])
+    const search = pool => pool.filter(ex => matches(ex, words)).map((ex, i) => [rank(ex, query), i, ex])
       .sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+    const found = search(inGroup);
+    const wider = found.length || picker.group === 'All' ? [] : search(allExercises());
     section('', found);
-    if (!found.length) out.push(el('p', { class: 'none', text: picker.group === 'All' ? 'No match in the list.' : `No match in ${picker.group}.` }));
+    section(`Not in ${picker.group}, but found here`, wider);
+    if (!found.length && !wider.length) out.push(el('p', { class: 'none', text: 'No match in the list.' }));
     const raw = $('#search').value.trim();
     out.push(el('button', { class: 'new', text: `Add "${raw}" as a new exercise`, onclick: () => openOwn(null, raw) }));
   } else {
@@ -635,19 +652,21 @@ function makeItem(ex, first, end) {
 
 function paintItem(pick) {
   const ex = findExercise(pick.dataset.ex);
-  const here = entriesOf(state.view).filter(e => e.ex === ex.id);
+  const here = picker.target ? [] : entriesOf(state.view).filter(e => e.ex === ex.id);
+  const on = picker.target ? picker.target.has(ex.id) : here.length > 0;
   const sets = here.reduce((n, e) => n + doneSets(e).length, 0);
-  pick.setAttribute('aria-pressed', String(here.length > 0));
-  pick.querySelector('small').textContent = here.length
+  pick.setAttribute('aria-pressed', String(on));
+  pick.querySelector('small').textContent = on
     ? (sets ? `Added, ${plural(sets, 'set')} done` : 'Added')
     : [ex.muscle, ex.gear].filter((t, i, all) => t && all.indexOf(t) === i).join(', ') || 'Your own';
-  pick.querySelector('i').replaceChildren(icon(here.length ? ICON.tick : ICON.plus));
+  pick.querySelector('i').replaceChildren(icon(on ? ICON.tick : ICON.plus));
 }
 function paintItems(exId) {
   for (const p of document.querySelectorAll('.pick')) if (p.dataset.ex === exId) paintItem(p);
 }
 
 function tapExercise(ex) {
+  if (picker.target) { picker.target.toggle(ex.id); paintItems(ex.id); return; }
   const here = entriesOf(state.view).find(e => e.ex === ex.id);
   if (!here) {
     const entry = addExercise(ex.id);
@@ -665,6 +684,9 @@ function tapExercise(ex) {
 }
 
 $('#picker').addEventListener('close', () => {
+  const { target } = picker;
+  picker.target = null;
+  if (target) { target.done(); return; }
   const card = picker.firstAdded && document.getElementById('card-' + picker.firstAdded);
   if (!card) return;
   card.classList.add('fresh');
@@ -708,8 +730,8 @@ $('#own-form').onsubmit = e => {
   } else {
     const ex = { id: 'own-' + newId(), name, muscle: $('#own-muscle').value, gear: '', type: $('#own-type').value, own: true };
     state.custom.unshift(ex);
-    const entry = addExercise(ex.id);
-    picker.firstAdded ??= entry.id;
+    if (picker.target) picker.target.toggle(ex.id);
+    else { const entry = addExercise(ex.id); picker.firstAdded ??= entry.id; }
     $('#search').value = '';
     toast(`${name} added`);
   }
@@ -781,7 +803,7 @@ for (const b of document.querySelectorAll('[data-unit]')) {
 function backupText() {
   return JSON.stringify({
     app: 'gym-log', version: 1, saved: new Date().toISOString(), unit: state.unit,
-    custom: state.custom, days: [...state.days.values()].sort((a, b) => (a.date < b.date ? -1 : 1)),
+    custom: state.custom, routines: state.routines, seen: state.seen, days: [...state.days.values()].sort((a, b) => (a.date < b.date ? -1 : 1)),
   }, null, 1);
 }
 
@@ -837,6 +859,11 @@ function restore(data) {
     state.custom.push({ id: x.id, name: x.name.slice(0, 60), muscle: tidyMuscle(x).muscle, gear: '', type: x.type, own: true, ...(x.gone && { gone: true }) });
   }
   saveCustom();
+  for (const r of Array.isArray(data.routines) ? data.routines : []) {
+    if (typeof r?.id !== 'string' || !Array.isArray(r.items) || state.routines.some(x => x.id === r.id)) continue;
+    state.routines.push({ id: r.id, name: String(r.name || 'Routine').slice(0, 40), items: r.items.filter(x => typeof x === 'string') });
+  }
+  saveMeta('routines', () => state.routines);
   let count = 0;
   for (const day of data.days) {
     const clean = cleanDay(day);
@@ -847,6 +874,8 @@ function restore(data) {
     Store.save('days', clean.date, () => state.days.get(clean.date));
     count++;
   }
+  rev++;
+  fire('restored', data);
   return count;
 }
 
@@ -884,7 +913,7 @@ Store.onStatus(ok => notice('save-problem', ok ? '' : 'The last change is not sa
 
 /* ---------- Everything else ---------- */
 
-$('#add-btn').onclick = openPicker;
+$('#add-btn').onclick = () => openPicker();
 $('#picker-done').onclick = () => $('#picker').close();
 $('#search').oninput = () => { drawList(); $('#list').scrollTop = 0; };
 $('#search').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } };
@@ -936,22 +965,29 @@ function installApp() {
     .then(reg => reg.active.postMessage('check')).catch(err => console.warn('Offline mode is off', err));
 }
 
-(async function start() {
+async function start() {
   const saved = await Store.load();
   if (saved) {
     for (const day of saved.days) state.days.set(day.date, day);
     state.custom = (saved.meta.custom || []).map(tidyMuscle);
+    state.routines = saved.meta.routines || [];
+    state.seen = saved.meta.seen || null;
     state.unit = saved.meta.settings?.unit === 'kg' ? 'kg' : 'lb';
     state.lastBackup = saved.meta.settings?.lastBackup || null;
   } else {
     notice('no-store', 'Saved workouts could not be opened, so nothing logged now will be kept.', 'Reload', () => location.reload());
   }
   installApp();
-  if (typeof AccessCode !== 'undefined' && saved?.meta.access !== AccessCode.id) {
-    await AccessCode.ask(inPhoneBrowser);
+  let noteKey = saved?.meta.noteKey;
+  if (typeof AccessCode !== 'undefined' && (saved?.meta.access !== AccessCode.id || !noteKey)) {
+    noteKey = await AccessCode.ask(inPhoneBrowser);
     saveMeta('access', () => AccessCode.id);
+    saveMeta('noteKey', () => noteKey);
     AccessCode.open();
   }
+  rev++;
   drawLog();
   document.documentElement.dataset.ready = '1';
-})();
+  fire('start', noteKey);
+}
+document.addEventListener('DOMContentLoaded', start);      // once every file has loaded

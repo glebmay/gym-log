@@ -7,7 +7,8 @@
    What it doesn't do: stop someone technical from getting around it. They would
    find an empty log, because workouts are only ever saved on his phone.
 
-   To change the code, replace salt and hash. Every device then asks again.    */
+   To change the code, replace salt and hash, and seal notes.js again. Every
+   device then asks for the new one.                                            */
 
 const AccessCode = (() => {
   const salt = 'a3b97e09a58e3d696030bb2d9c6d1a72';
@@ -17,13 +18,16 @@ const AccessCode = (() => {
   const bytes = hex => Uint8Array.from(hex.match(/../g), h => parseInt(h, 16));
   const tidy = text => text.toUpperCase().replace(/[^A-Z0-9]/g, '');
 
-  async function matches(text) {
+  async function scramble(text, withSalt) {
     const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(tidy(text)), 'PBKDF2', false, ['deriveBits']);
-    const out = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(salt), iterations: rounds }, key, 256);
-    return [...new Uint8Array(out)].map(b => b.toString(16).padStart(2, '0')).join('') === hash;
+    const out = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: withSalt, iterations: rounds }, key, 256);
+    return [...new Uint8Array(out)].map(b => b.toString(16).padStart(2, '0')).join('');
   }
+  const matches = async text => (await scramble(text, bytes(salt))) === hash;
+  // A second key made from the same code. It opens the sealed text in notes.js.
+  const noteKey = text => scramble(text, new TextEncoder().encode('notes ' + salt));
 
-  // Shows the code screen. Resolves once the right code is entered.
+  // Shows the code screen. Resolves with the notes key once the right code is entered.
   function ask(inBrowser) {
     const form = document.getElementById('lock-form');
     const input = document.getElementById('lock-code');
@@ -36,15 +40,18 @@ const AccessCode = (() => {
         e.preventDefault();
         error.textContent = '';
         if (!tidy(input.value)) { error.textContent = 'Type the code first.'; return; }
-        let ok = false;
-        try { ok = await matches(input.value); } catch (err) {
+        let ok = false, key;
+        try {
+          ok = await matches(input.value);
+          if (ok) key = await noteKey(input.value);
+        } catch (err) {
           console.error(err);
           error.textContent = 'The code could not be checked. Close the app and try again.';
           return;
         }
         if (!ok) { error.textContent = 'That code is not right.'; input.select(); return; }
         input.blur();
-        resolve();
+        resolve(key);
       };
     });
   }

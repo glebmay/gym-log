@@ -53,7 +53,7 @@
   <div id="log"></div>
 </main>
 
-<div class="dock"><div class="inner"><button id="add-btn" class="primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add exercise</button></div></div>
+<div class="dock"><div class="inner"><button id="add-btn" class="primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add exercise</button><button id="progress-btn" class="side"><svg viewBox="0 0 24 24"><path d="M4 19h16M6.5 15.5l4-5 3.5 3 4.5-7"/></svg>Progress</button></div></div>
 
 <!-- Exercise list -->
 <dialog id="picker" class="full" aria-labelledby="picker-title">
@@ -129,6 +129,53 @@
   <button class="primary small wide" id="settings-done">Done</button>
 </dialog>
 
+<!-- Saved routine -->
+<dialog id="routine" class="card-dialog" aria-labelledby="routine-title">
+  <h2 id="routine-title" tabindex="-1" autofocus></h2>
+  <label for="routine-name">Name</label>
+  <input id="routine-name" type="text" maxlength="40" autocomplete="off" enterkeyhint="done">
+  <div id="routine-items"></div>
+  <button class="new" id="routine-add">Add exercises</button>
+  <p class="error" id="routine-error" role="alert" hidden></p>
+  <div class="actions">
+    <button class="danger" id="routine-delete">Delete</button>
+    <button class="quiet" id="routine-cancel">Cancel</button>
+    <button class="primary small" id="routine-save">Save</button>
+  </div>
+</dialog>
+
+<!-- Progress -->
+<dialog id="progress" class="full" aria-labelledby="progress-title">
+  <div class="sheet-head"><div><h2 id="progress-title" tabindex="-1" autofocus>Progress</h2></div><button class="done" data-close>Done</button></div>
+  <div class="scroller" id="progress-body"></div>
+</dialog>
+
+<!-- One exercise over time -->
+<dialog id="detail" class="full" aria-labelledby="detail-title">
+  <div class="sheet-head"><div><h2 id="detail-title" tabindex="-1" autofocus></h2><p id="detail-sub"></p></div><button class="done" data-close>Done</button></div>
+  <div class="scroller" id="detail-body"></div>
+</dialog>
+
+<!-- Month in review -->
+<dialog id="recap" class="full poster" aria-labelledby="recap-title">
+  <div class="sheet-head">
+    <button class="icon" id="recap-prev" aria-label="Month before"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+    <div><h2 id="recap-title" tabindex="-1" autofocus></h2></div>
+    <button class="icon" id="recap-next" aria-label="Month after"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+    <button class="done" data-close>Done</button>
+  </div>
+  <div class="scroller" id="recap-body"></div>
+</dialog>
+
+<!-- New rank, or a note -->
+<dialog id="moment" class="card-dialog" aria-labelledby="moment-title">
+  <div id="moment-art"></div>
+  <p id="moment-kicker"></p>
+  <h2 id="moment-title" tabindex="-1" autofocus></h2>
+  <p id="moment-text"></p>
+  <button class="primary small wide" data-close>Close</button>
+</dialog>
+
 <!-- Menu for one exercise or one set -->
 <dialog id="menu" class="bottom" aria-labelledby="menu-title">
   <h2 id="menu-title" tabindex="-1" autofocus></h2>
@@ -139,5 +186,10 @@
 <script src="storage.js"></script>
 <script src="lock.js"></script>
 <script src="app.js"></script>
+<script src="routines.js"></script>
+<script src="body.js"></script>
+<script src="progress.js"></script>
+<script src="notes.js"></script>
+<script src="celebrate.js"></script>
 </body>
 </html>

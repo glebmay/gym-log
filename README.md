@@ -10,7 +10,12 @@ libraries: these files are the whole app.
 | `exercises.js` | The ready-made exercise list, and which muscles count toward each group |
 | `storage.js` | Saves to the phone |
 | `lock.js` | Asks for the access code once per device |
-| `app.js` | Everything he taps |
+| `app.js` | The log, exercise list, calendar and settings |
+| `routines.js` | Saved routines and the "Next up" suggestion |
+| `progress.js` | Records, charts, body map, ranks and the monthly recap |
+| `body.js` | The shapes of the body figure |
+| `celebrate.js` | What pops up and when |
+| `notes.js` | Encrypted text, made with `tools/seal.mjs` |
 | `sw.js` | Keeps a copy on the phone so it opens with no signal |
 | `manifest.webmanifest`, `icons/` | Name and icon on the Home Screen |
 

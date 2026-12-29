@@ -4,7 +4,7 @@
    swaps them in together. There is no version number to change.             */
 
 const CACHE = 'gym-log-files';
-const FILES = ['./', 'styles.css', 'exercises.js', 'storage.js', 'lock.js', 'app.js', 'manifest.webmanifest',
+const FILES = ['./', 'styles.css', 'exercises.js', 'storage.js', 'lock.js', 'app.js', 'routines.js', 'body.js', 'progress.js', 'notes.js', 'celebrate.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 const download = () => Promise.all(FILES.map(async f => {
