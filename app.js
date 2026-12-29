@@ -803,7 +803,7 @@ async function handOver(name, text) {
 
 $('#backup-save').onclick = async () => {
   try {
-    const ok = await (window.saveFile || handOver)(`gym-log-${todayKey()}.json`, backupText());
+    const ok = await (window.saveFile || handOver)(`HunCody-${todayKey()}.json`, backupText());
     if (!ok) throw new Error('not saved');
     state.lastBackup = Date.now();
     saveSettings();
@@ -823,7 +823,7 @@ $('#backup-file').onchange = async e => {
     $('#backup-note').textContent = n ? `Restored ${plural(n, 'day')}.` : 'Everything in that file is already here.';
   } catch (err) {
     console.error(err);
-    $('#backup-note').textContent = 'That file is not a gym log backup.';
+    $('#backup-note').textContent = 'That file is not a HunCody backup.';
   }
   drawSettings();
   drawLog();

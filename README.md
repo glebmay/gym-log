@@ -1,4 +1,4 @@
-# Gym log
+# HunCody
 
 A workout log that runs as a web app on an iPhone. No build step and no
 libraries: these files are the whole app.
