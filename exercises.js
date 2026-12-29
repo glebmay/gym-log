@@ -1,0 +1,171 @@
+'use strict';
+/* The ready-made exercise list.
+   Each line: id, name, muscle, equipment, type, extra search words.
+
+   The id links an exercise to everything logged under it, so never change
+   an id once the app is in use. Names can be changed freely.
+
+   Types
+     wr      weight and reps
+     bw      bodyweight and reps, with optional added weight
+     time    seconds
+     wt      weight and seconds
+     cardio  distance and minutes                                          */
+
+// The muscle groups a day can be marked as, and the muscles that count toward each.
+const GROUPS = {
+  Chest: ['Chest'],
+  Back: ['Lats', 'Upper back', 'Lower back', 'Traps'],
+  Shoulders: ['Shoulders', 'Rear delts'],
+  Biceps: ['Biceps'],
+  Triceps: ['Triceps'],
+  Abs: ['Abs'],
+  Legs: ['Quads', 'Hamstrings', 'Glutes', 'Calves', 'Inner thighs'],
+  Cardio: ['Cardio'],
+  Forearms: ['Forearms'],
+  'Full body': ['Full body'],
+};
+
+const EXERCISES = [
+  // Chest
+  ['bench-press', 'Bench press', 'Chest', 'Barbell', 'wr', 'flat bp'],
+  ['incline-bench', 'Incline bench press', 'Chest', 'Barbell', 'wr', ''],
+  ['decline-bench', 'Decline bench press', 'Chest', 'Barbell', 'wr', ''],
+  ['db-bench', 'Dumbbell bench press', 'Chest', 'Dumbbell', 'wr', 'db flat'],
+  ['db-incline', 'Incline dumbbell press', 'Chest', 'Dumbbell', 'wr', 'db bench'],
+  ['chest-press', 'Chest press machine', 'Chest', 'Machine', 'wr', ''],
+  ['incline-press-machine', 'Incline press machine', 'Chest', 'Machine', 'wr', 'chest hammer strength'],
+  ['smith-bench', 'Smith machine bench press', 'Chest', 'Smith machine', 'wr', ''],
+  ['smith-incline', 'Smith machine incline press', 'Chest', 'Smith machine', 'wr', 'bench'],
+  ['pec-deck', 'Pec deck', 'Chest', 'Machine', 'wr', 'chest fly flye butterfly'],
+  ['cable-fly', 'Cable fly', 'Chest', 'Cable', 'wr', 'chest flye crossover'],
+  ['low-cable-fly', 'Low-to-high cable fly', 'Chest', 'Cable', 'wr', 'chest flye crossover'],
+  ['db-fly', 'Dumbbell fly', 'Chest', 'Dumbbell', 'wr', 'db chest flye'],
+  ['chest-dip', 'Chest dip', 'Chest', 'Bodyweight', 'bw', 'dips'],
+  ['push-up', 'Push-up', 'Chest', 'Bodyweight', 'bw', 'pushup press up'],
+
+  // Back
+  ['pull-up', 'Pull-up', 'Lats', 'Bodyweight', 'bw', 'pullup'],
+  ['chin-up', 'Chin-up', 'Lats', 'Bodyweight', 'bw', 'chinup biceps'],
+  ['assisted-pull-up', 'Assisted pull-up', 'Lats', 'Machine', 'wr', 'pullup'],
+  ['lat-pulldown', 'Lat pulldown', 'Lats', 'Cable', 'wr', 'pull down'],
+  ['close-pulldown', 'Close-grip lat pulldown', 'Lats', 'Cable', 'wr', 'pull down v bar'],
+  ['straight-arm-pulldown', 'Straight-arm pulldown', 'Lats', 'Cable', 'wr', 'pull down pullover'],
+  ['seated-row', 'Seated cable row', 'Upper back', 'Cable', 'wr', ''],
+  ['bb-row', 'Barbell row', 'Upper back', 'Barbell', 'wr', 'bent over bb'],
+  ['pendlay-row', 'Pendlay row', 'Upper back', 'Barbell', 'wr', ''],
+  ['db-row', 'One-arm dumbbell row', 'Lats', 'Dumbbell', 'wr', 'db single arm'],
+  ['chest-supported-row', 'Chest-supported row', 'Upper back', 'Dumbbell', 'wr', 'incline db'],
+  ['t-bar-row', 'T-bar row', 'Upper back', 'Barbell', 'wr', 'tbar'],
+  ['row-machine', 'Row machine (weights)', 'Upper back', 'Machine', 'wr', 'seated hammer strength'],
+  ['inverted-row', 'Inverted row', 'Upper back', 'Bodyweight', 'bw', 'australian pull up'],
+  ['bb-shrug', 'Barbell shrug', 'Traps', 'Barbell', 'wr', 'bb'],
+  ['db-shrug', 'Dumbbell shrug', 'Traps', 'Dumbbell', 'wr', 'db'],
+  ['back-extension', 'Back extension', 'Lower back', 'Bodyweight', 'bw', 'hyperextension'],
+  ['good-morning', 'Good morning', 'Lower back', 'Barbell', 'wr', 'hamstrings'],
+  ['rack-pull', 'Rack pull', 'Lower back', 'Barbell', 'wr', 'deadlift'],
+
+  // Legs
+  ['back-squat', 'Squat', 'Quads', 'Barbell', 'wr', 'back bb'],
+  ['front-squat', 'Front squat', 'Quads', 'Barbell', 'wr', ''],
+  ['deadlift', 'Deadlift', 'Hamstrings', 'Barbell', 'wr', 'dl conventional back'],
+  ['sumo-deadlift', 'Sumo deadlift', 'Glutes', 'Barbell', 'wr', 'dl'],
+  ['rdl', 'Romanian deadlift', 'Hamstrings', 'Barbell', 'wr', 'rdl'],
+  ['db-rdl', 'Dumbbell Romanian deadlift', 'Hamstrings', 'Dumbbell', 'wr', 'rdl db'],
+  ['trap-bar-deadlift', 'Trap bar deadlift', 'Quads', 'Barbell', 'wr', 'hex dl'],
+  ['leg-press', 'Leg press', 'Quads', 'Machine', 'wr', ''],
+  ['hack-squat', 'Hack squat', 'Quads', 'Machine', 'wr', ''],
+  ['smith-squat', 'Smith machine squat', 'Quads', 'Smith machine', 'wr', ''],
+  ['goblet-squat', 'Goblet squat', 'Quads', 'Dumbbell', 'wr', 'kettlebell'],
+  ['bulgarian', 'Bulgarian split squat', 'Quads', 'Dumbbell', 'wr', 'bss rear foot elevated'],
+  ['walking-lunge', 'Walking lunge', 'Quads', 'Dumbbell', 'wr', 'lunges'],
+  ['reverse-lunge', 'Reverse lunge', 'Glutes', 'Dumbbell', 'wr', 'lunges'],
+  ['step-up', 'Step-up', 'Quads', 'Dumbbell', 'wr', 'stepup box'],
+  ['leg-extension', 'Leg extension', 'Quads', 'Machine', 'wr', ''],
+  ['lying-leg-curl', 'Lying leg curl', 'Hamstrings', 'Machine', 'wr', 'hamstring'],
+  ['seated-leg-curl', 'Seated leg curl', 'Hamstrings', 'Machine', 'wr', 'hamstring'],
+  ['nordic-curl', 'Nordic curl', 'Hamstrings', 'Bodyweight', 'bw', 'hamstring'],
+  ['hip-thrust', 'Hip thrust', 'Glutes', 'Barbell', 'wr', ''],
+  ['glute-bridge', 'Glute bridge', 'Glutes', 'Bodyweight', 'bw', ''],
+  ['glute-kickback', 'Cable glute kickback', 'Glutes', 'Cable', 'wr', ''],
+  ['hip-abduction', 'Hip abduction machine', 'Glutes', 'Machine', 'wr', 'abductor outer thigh'],
+  ['hip-adduction', 'Hip adduction machine', 'Inner thighs', 'Machine', 'wr', 'adductor'],
+  ['standing-calf', 'Standing calf raise', 'Calves', 'Machine', 'wr', ''],
+  ['seated-calf', 'Seated calf raise', 'Calves', 'Machine', 'wr', ''],
+  ['leg-press-calf', 'Leg press calf raise', 'Calves', 'Machine', 'wr', ''],
+  ['kb-swing', 'Kettlebell swing', 'Full body', 'Kettlebell', 'wr', 'kb'],
+  ['power-clean', 'Power clean', 'Full body', 'Barbell', 'wr', 'olympic'],
+  ['farmers-carry', "Farmer's carry", 'Full body', 'Dumbbell', 'wt', 'farmers walk'],
+
+  // Shoulders
+  ['ohp', 'Overhead press', 'Shoulders', 'Barbell', 'wr', 'ohp military standing'],
+  ['db-shoulder-press', 'Dumbbell shoulder press', 'Shoulders', 'Dumbbell', 'wr', 'db overhead seated ohp'],
+  ['arnold-press', 'Arnold press', 'Shoulders', 'Dumbbell', 'wr', ''],
+  ['shoulder-press-machine', 'Shoulder press machine', 'Shoulders', 'Machine', 'wr', 'overhead'],
+  ['smith-shoulder-press', 'Smith machine shoulder press', 'Shoulders', 'Smith machine', 'wr', 'overhead'],
+  ['lateral-raise', 'Lateral raise', 'Shoulders', 'Dumbbell', 'wr', 'side delt db'],
+  ['cable-lateral-raise', 'Cable lateral raise', 'Shoulders', 'Cable', 'wr', 'side delt'],
+  ['machine-lateral-raise', 'Lateral raise machine', 'Shoulders', 'Machine', 'wr', 'side delt'],
+  ['front-raise', 'Front raise', 'Shoulders', 'Dumbbell', 'wr', 'front delt db'],
+  ['upright-row', 'Upright row', 'Shoulders', 'Barbell', 'wr', 'traps'],
+  ['face-pull', 'Face pull', 'Rear delts', 'Cable', 'wr', 'facepull rope'],
+  ['reverse-pec-deck', 'Reverse pec deck', 'Rear delts', 'Machine', 'wr', 'rear delt fly flye'],
+  ['db-rear-fly', 'Dumbbell rear delt fly', 'Rear delts', 'Dumbbell', 'wr', 'reverse flye db'],
+  ['pike-push-up', 'Pike push-up', 'Shoulders', 'Bodyweight', 'bw', 'pushup'],
+
+  // Arms
+  ['bb-curl', 'Barbell curl', 'Biceps', 'Barbell', 'wr', 'bb bicep'],
+  ['ez-curl', 'EZ-bar curl', 'Biceps', 'EZ bar', 'wr', 'bicep ezbar'],
+  ['db-curl', 'Dumbbell curl', 'Biceps', 'Dumbbell', 'wr', 'db bicep'],
+  ['hammer-curl', 'Hammer curl', 'Biceps', 'Dumbbell', 'wr', 'bicep db'],
+  ['incline-curl', 'Incline dumbbell curl', 'Biceps', 'Dumbbell', 'wr', 'bicep db'],
+  ['preacher-curl', 'Preacher curl', 'Biceps', 'EZ bar', 'wr', 'bicep'],
+  ['cable-curl', 'Cable curl', 'Biceps', 'Cable', 'wr', 'bicep'],
+  ['rope-hammer-curl', 'Rope hammer curl', 'Biceps', 'Cable', 'wr', 'bicep'],
+  ['concentration-curl', 'Concentration curl', 'Biceps', 'Dumbbell', 'wr', 'bicep db'],
+  ['curl-machine', 'Biceps curl machine', 'Biceps', 'Machine', 'wr', 'bicep'],
+  ['pushdown', 'Triceps pushdown', 'Triceps', 'Cable', 'wr', 'tricep push down bar'],
+  ['rope-pushdown', 'Rope pushdown', 'Triceps', 'Cable', 'wr', 'tricep push down'],
+  ['overhead-cable-ext', 'Overhead cable extension', 'Triceps', 'Cable', 'wr', 'tricep rope'],
+  ['overhead-db-ext', 'Overhead dumbbell extension', 'Triceps', 'Dumbbell', 'wr', 'tricep db'],
+  ['skull-crusher', 'Skull crusher', 'Triceps', 'EZ bar', 'wr', 'tricep skullcrusher lying extension'],
+  ['close-grip-bench', 'Close-grip bench press', 'Triceps', 'Barbell', 'wr', 'tricep'],
+  ['triceps-dip', 'Triceps dip', 'Triceps', 'Bodyweight', 'bw', 'tricep dips'],
+  ['dip-machine', 'Dip machine', 'Triceps', 'Machine', 'wr', 'tricep dips'],
+  ['triceps-kickback', 'Triceps kickback', 'Triceps', 'Dumbbell', 'wr', 'tricep db'],
+  ['wrist-curl', 'Wrist curl', 'Forearms', 'Dumbbell', 'wr', 'forearm'],
+  ['reverse-curl', 'Reverse curl', 'Forearms', 'EZ bar', 'wr', 'forearm bicep'],
+  ['dead-hang', 'Dead hang', 'Forearms', 'Bodyweight', 'time', 'grip'],
+
+  // Abs
+  ['plank', 'Plank', 'Abs', 'Bodyweight', 'time', 'core'],
+  ['side-plank', 'Side plank', 'Abs', 'Bodyweight', 'time', 'core obliques'],
+  ['crunch', 'Crunch', 'Abs', 'Bodyweight', 'bw', 'core'],
+  ['cable-crunch', 'Cable crunch', 'Abs', 'Cable', 'wr', 'core kneeling'],
+  ['crunch-machine', 'Ab crunch machine', 'Abs', 'Machine', 'wr', 'core'],
+  ['hanging-leg-raise', 'Hanging leg raise', 'Abs', 'Bodyweight', 'bw', 'core'],
+  ['hanging-knee-raise', 'Hanging knee raise', 'Abs', 'Bodyweight', 'bw', "core captain's chair"],
+  ['lying-leg-raise', 'Lying leg raise', 'Abs', 'Bodyweight', 'bw', 'core'],
+  ['sit-up', 'Sit-up', 'Abs', 'Bodyweight', 'bw', 'core situp decline'],
+  ['russian-twist', 'Russian twist', 'Abs', 'Bodyweight', 'bw', 'core obliques'],
+  ['bicycle-crunch', 'Bicycle crunch', 'Abs', 'Bodyweight', 'bw', 'core'],
+  ['ab-wheel', 'Ab wheel rollout', 'Abs', 'Ab wheel', 'bw', 'core roller'],
+  ['woodchopper', 'Cable woodchopper', 'Abs', 'Cable', 'wr', 'core obliques wood chop'],
+  ['pallof-press', 'Pallof press', 'Abs', 'Cable', 'wr', 'core anti rotation'],
+  ['dead-bug', 'Dead bug', 'Abs', 'Bodyweight', 'bw', 'core'],
+  ['mountain-climber', 'Mountain climber', 'Abs', 'Bodyweight', 'time', 'core'],
+
+  // Cardio
+  ['treadmill-run', 'Treadmill run', 'Cardio', 'Treadmill', 'cardio', 'running jog'],
+  ['treadmill-walk', 'Incline treadmill walk', 'Cardio', 'Treadmill', 'cardio', 'walking 12-3-30'],
+  ['outdoor-run', 'Outdoor run', 'Cardio', 'Outdoors', 'cardio', 'running jog'],
+  ['outdoor-walk', 'Outdoor walk', 'Cardio', 'Outdoors', 'cardio', 'walking'],
+  ['stair-climber', 'Stair climber', 'Cardio', 'Machine', 'cardio', 'stairmaster stepmill'],
+  ['elliptical', 'Elliptical', 'Cardio', 'Machine', 'cardio', ''],
+  ['stationary-bike', 'Stationary bike', 'Cardio', 'Machine', 'cardio', 'cycling spin'],
+  ['outdoor-bike', 'Outdoor bike ride', 'Cardio', 'Outdoors', 'cardio', 'cycling'],
+  ['rower', 'Rowing machine', 'Cardio', 'Machine', 'cardio', 'erg rower'],
+  ['swimming', 'Swimming', 'Cardio', 'Pool', 'cardio', 'swim laps'],
+  ['jump-rope', 'Jump rope', 'Cardio', 'Rope', 'time', 'skipping'],
+  ['burpee', 'Burpee', 'Cardio', 'Bodyweight', 'bw', 'burpees'],
+].map(([id, name, muscle, gear, type, words]) => ({ id, name, muscle, gear, type, words }));

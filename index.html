@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gym log</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b3fb5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gym log">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="inner">
+    <div class="bar">
+      <div class="titles">
+        <h1 id="title"></h1>
+        <p id="sub"></p>
+      </div>
+      <button id="today-btn" class="pill" hidden>Today</button>
+      <button id="cal-btn" class="icon" aria-label="Open calendar"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg></button>
+      <button id="set-btn" class="icon" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button>
+    </div>
+    <div class="week" id="week">
+      <button class="icon" id="week-prev" aria-label="Previous week"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+      <div class="days" id="days"></div>
+      <button class="icon" id="week-next" aria-label="Next week"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main class="inner">
+  <div id="notices"></div>
+  <div id="log"></div>
+</main>
+
+<div class="dock"><div class="inner"><button id="add-btn" class="primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add exercise</button></div></div>
+
+<!-- Exercise list -->
+<dialog id="picker" class="full" aria-labelledby="picker-title">
+  <div class="sheet-head">
+    <div>
+      <h2 id="picker-title" tabindex="-1" autofocus>Add exercises</h2>
+      <p id="picker-sub"></p>
+    </div>
+    <button class="done" id="picker-done">Done</button>
+  </div>
+  <div class="search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    <input id="search" type="search" placeholder="Search exercises" aria-label="Search exercises" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Muscle group"></div>
+  <div class="list" id="list"></div>
+</dialog>
+
+<!-- Own exercise -->
+<dialog id="own" class="card-dialog" aria-labelledby="own-title">
+  <form id="own-form" novalidate>
+    <h2 id="own-title" tabindex="-1" autofocus></h2>
+    <label for="own-name">Name</label>
+    <input id="own-name" type="text" maxlength="60" autocomplete="off" enterkeyhint="done">
+    <p class="error" id="own-error" role="alert" hidden></p>
+    <label for="own-muscle">Muscle</label>
+    <select id="own-muscle"></select>
+    <label for="own-type">What to track</label>
+    <select id="own-type">
+      <option value="wr">Weight and reps</option>
+      <option value="bw">Bodyweight and reps</option>
+      <option value="time">Time in seconds</option>
+      <option value="wt">Weight and time</option>
+      <option value="cardio">Distance and minutes</option>
+    </select>
+    <div class="actions">
+      <button type="button" class="danger" id="own-delete">Delete</button>
+      <button type="button" class="quiet" id="own-cancel">Cancel</button>
+      <button type="submit" class="primary small" id="own-save">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Month calendar -->
+<dialog id="calendar" class="card-dialog" aria-labelledby="month">
+  <div class="month-head">
+    <button class="icon dark" id="month-prev" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+    <h2 id="month" tabindex="-1" autofocus></h2>
+    <button class="icon dark" id="month-next" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+  </div>
+  <div class="grid names" id="names" aria-hidden="true"></div>
+  <div class="grid" id="grid"></div>
+  <p class="hint" id="month-count"></p>
+</dialog>
+
+<!-- Settings -->
+<dialog id="settings" class="card-dialog" aria-labelledby="settings-title">
+  <h2 id="settings-title" tabindex="-1" autofocus>Settings</h2>
+  <div class="setting">
+    <span id="unit-label">Weights in</span>
+    <div class="switch" role="group" aria-labelledby="unit-label">
+      <button data-unit="lb">lb</button><button data-unit="kg">kg</button>
+    </div>
+  </div>
+  <h3>Backup</h3>
+  <p class="hint" id="backup-info"></p>
+  <div class="stack">
+    <button class="quiet wide" id="backup-save">Save a backup file</button>
+    <button class="quiet wide" id="backup-load">Restore from a backup file</button>
+    <input type="file" id="backup-file" accept=".json,application/json" hidden>
+  </div>
+  <p class="hint" id="backup-note" role="status"></p>
+  <button class="primary small wide" id="settings-done">Done</button>
+</dialog>
+
+<!-- Menu for one exercise or one set -->
+<dialog id="menu" class="bottom" aria-labelledby="menu-title">
+  <h2 id="menu-title" tabindex="-1" autofocus></h2>
+  <div id="menu-items"></div>
+</dialog>
+
+<script src="exercises.js"></script>
+<script src="storage.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
