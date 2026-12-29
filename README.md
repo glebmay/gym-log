@@ -9,6 +9,7 @@ libraries: these files are the whole app.
 | `styles.css` | Colors and layout. The colors are the names at the top |
 | `exercises.js` | The ready-made exercise list, and which muscles count toward each group |
 | `storage.js` | Saves to the phone |
+| `lock.js` | Asks for the access code once per device |
 | `app.js` | Everything he taps |
 | `sw.js` | Keeps a copy on the phone so it opens with no signal |
 | `manifest.webmanifest`, `icons/` | Name and icon on the Home Screen |

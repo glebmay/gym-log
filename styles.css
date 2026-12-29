@@ -42,6 +42,19 @@ button { border: 0; background: none; padding: 0; cursor: pointer; touch-action:
 svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
 .inner { max-width: 640px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
 
+/* Access code */
+body.locked > :not(#lock) { display: none !important; }
+body.locked { background: var(--band); }
+body.locked #lock { display: grid; place-items: center; min-height: 100vh; min-height: 100dvh; color: var(--band-ink); padding: calc(24px + env(safe-area-inset-top)) 24px 24px; }
+#lock form { width: min(320px, 100%); text-align: center; }
+#lock h1 { font-size: 34px; margin-bottom: 20px; }
+#lock label { display: block; margin-bottom: 10px; color: var(--band-mute); }
+#lock input { width: 100%; height: 56px; border: 0; border-radius: 16px; background: #fff; color: #16181c; text-align: center; font: 700 24px var(--round); letter-spacing: .08em; text-transform: uppercase; }
+#lock button { width: 100%; height: 54px; margin-top: 4px; border-radius: 16px; background: #0d2170; color: #fff; font: 700 18px var(--round); }
+#lock :focus-visible { outline-color: #fff; }
+#lock-error { min-height: 22px; margin: 8px 0; font-weight: 600; }
+#lock-hint { margin-top: 22px; color: var(--band-mute); font-size: 15px; }
+
 /* Header */
 .top { background: var(--band); color: var(--band-ink); padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: 12px; }
 .bar { display: flex; align-items: center; gap: 4px; }

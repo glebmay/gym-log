@@ -4,13 +4,17 @@
    swaps them in together. There is no version number to change.             */
 
 const CACHE = 'gym-log-files';
-const FILES = ['./', 'styles.css', 'exercises.js', 'storage.js', 'app.js', 'manifest.webmanifest',
+const FILES = ['./', 'styles.css', 'exercises.js', 'storage.js', 'lock.js', 'app.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 const download = () => Promise.all(FILES.map(async f => {
   const res = await fetch(f, { cache: 'no-cache' });
   if (!res.ok) throw new Error(`${f}: ${res.status}`);
-  return [f, res];
+  // Marked no-cache so the browser never mixes its own older copy of one file
+  // with newer copies of the others.
+  const headers = new Headers(res.headers);
+  headers.set('Cache-Control', 'no-cache');
+  return [f, new Response(await res.blob(), { status: 200, headers })];
 }));
 
 self.addEventListener('install', event => {

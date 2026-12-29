@@ -920,10 +920,12 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => Store.retry());
 
+const inPhoneBrowser = /iPhone|iPad|iPod/.test(navigator.userAgent)
+  && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
+
 function installApp() {
   if (!document.querySelector('link[rel=manifest]')) return;       // the preview copy has none
-  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone) {
+  if (inPhoneBrowser) {
     notice('install', 'To install: tap Share, then Add to Home Screen. Log workouts from the icon, since anything logged here in the browser stays here.');
   }
   if (!('serviceWorker' in navigator)) return;
@@ -944,7 +946,12 @@ function installApp() {
   } else {
     notice('no-store', 'Saved workouts could not be opened, so nothing logged now will be kept.', 'Reload', () => location.reload());
   }
+  installApp();
+  if (typeof AccessCode !== 'undefined' && saved?.meta.access !== AccessCode.id) {
+    await AccessCode.ask(inPhoneBrowser);
+    saveMeta('access', () => AccessCode.id);
+    AccessCode.open();
+  }
   drawLog();
   document.documentElement.dataset.ready = '1';
-  installApp();
 })();

@@ -17,6 +17,18 @@
 </head>
 <body>
 
+<!-- Access code, asked once per device -->
+<section id="lock" hidden>
+  <form id="lock-form" novalidate>
+    <h1>Gym log</h1>
+    <label for="lock-code">Enter your access code</label>
+    <input id="lock-code" type="text" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
+    <p id="lock-error" role="alert"></p>
+    <button type="submit">Open</button>
+    <p id="lock-hint" hidden>On iPhone, first tap Share, then Add to Home Screen. Enter the code after opening the app from its icon.</p>
+  </form>
+</section>
+
 <header class="top">
   <div class="inner">
     <div class="bar">
@@ -125,6 +137,7 @@
 
 <script src="exercises.js"></script>
 <script src="storage.js"></script>
+<script src="lock.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
