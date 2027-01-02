@@ -302,9 +302,9 @@ const Progress = (() => {
     [75, 'Codzilla', '#c62f2a', '#fff'],
     [100, 'Certified HunkCody', '#16181c', '#fff'],
     [150, 'Big Daddy Cody', '#6b3fb0', '#fff'],
-    [200, 'Attila the HunCody', '#a8552a', '#fff'],
-    [300, 'The Codfather', '#c4a24a', '#16181c'],
-    [500, 'HunCody the Great', '#0d2170', '#ffd56b'],
+    [200, 'Greek God Cody', '#a8552a', '#fff'],
+    [300, 'Hunkanator Cody', '#c4a24a', '#16181c'],
+    [500, 'Ultimate Warmachine Cody', '#0d2170', '#ffd56b'],
   ];
   const rankAt = n => RANKS.findLastIndex ? RANKS.findLastIndex(r => n >= r[0]) : RANKS.reduce((a, r, i) => (n >= r[0] ? i : a), -1);
 
