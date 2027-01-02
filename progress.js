@@ -281,8 +281,9 @@ const Progress = (() => {
           return path;
         }),
         ...(shapes === BODY.front ? [svg('path', { d: BODY.lines, class: 'lines' })] : []));
-      return el('figure', {}, svg('svg', { viewBox: '10 2 100 238', role: 'img', 'aria-label': `${name} of the body. ${summary}` },
-        svg('ellipse', { cx: 60, cy: 19, rx: 10, ry: 13, class: 'skin' }), half(false), half(true)), el('figcaption', { text: name }));
+      return el('figure', {}, svg('svg', { viewBox: '10 -12 100 252', role: 'img', 'aria-label': `${name} of the body. ${summary}` },
+        svg('ellipse', { cx: 60, cy: 19, rx: 10, ry: 13, class: 'skin' }), half(false), half(true),
+        svg('g', { class: 'hat' }, svg('path', { d: BODY.hat.crown }), svg('path', { d: BODY.hat.crease, class: 'crease' }), svg('path', { d: BODY.hat.band, class: 'band' }), svg('path', { d: BODY.hat.brim, class: 'brim' }))), el('figcaption', { text: name }));
     };
     return el('section', { class: 'card body' },
       el('div', { class: 'figures' }, figure(BODY.front, 'Front'), figure(BODY.back, 'Back')),
