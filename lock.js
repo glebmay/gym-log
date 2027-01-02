@@ -11,8 +11,8 @@
    device then asks for the new one.                                            */
 
 const AccessCode = (() => {
-  const salt = 'a3b97e09a58e3d696030bb2d9c6d1a72';
-  const hash = '73f296ce5d7e5edba5e9896761e2e599383a30d2a023876c8fe11edd28f13386';
+  const salt = 'f8a6f966f1fa5503d23b67062609ffe6';
+  const hash = 'b46cf7d940af14591b4225f6b5dabb6b14ee6074f3bfdfe97fa7a91ab6a28b51';
   const rounds = 300000;
 
   const bytes = hex => Uint8Array.from(hex.match(/../g), h => parseInt(h, 16));
