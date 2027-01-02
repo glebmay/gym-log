@@ -294,16 +294,16 @@ const Progress = (() => {
 
   // [workouts needed, name, plate color, ink]
   const RANKS = [
-    [1, 'Hun in Training', '#8b9099', '#fff'],
-    [5, 'Warm-up Hun', '#f1f0ec', '#16181c'],
-    [10, 'Rep Rascal', '#2c8a55', '#fff'],
-    [25, 'Swole Mate', '#e3a60c', '#16181c'],
+    [1, 'Cody in Training', '#8b9099', '#fff'],
+    [5, 'Cody 2.0', '#f1f0ec', '#16181c'],
+    [10, 'Codyceps', '#2c8a55', '#fff'],
+    [25, 'Swole Cody', '#e3a60c', '#16181c'],
     [50, 'CodyBuilder', '#1f47c8', '#fff'],
     [75, 'Codzilla', '#c62f2a', '#fff'],
-    [100, 'Certified Hunk', '#16181c', '#fff'],
+    [100, 'Certified HunkCody', '#16181c', '#fff'],
     [150, 'Big Daddy Cody', '#6b3fb0', '#fff'],
-    [200, 'Attila the Hun', '#a8552a', '#fff'],
-    [300, 'Hunk of the Year', '#c4a24a', '#16181c'],
+    [200, 'Attila the HunCody', '#a8552a', '#fff'],
+    [300, 'The Codfather', '#c4a24a', '#16181c'],
     [500, 'HunCody the Great', '#0d2170', '#ffd56b'],
   ];
   const rankAt = n => RANKS.findLastIndex ? RANKS.findLastIndex(r => n >= r[0]) : RANKS.reduce((a, r, i) => (n >= r[0] ? i : a), -1);
